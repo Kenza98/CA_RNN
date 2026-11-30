@@ -200,6 +200,7 @@ dependencies:
       - soupsieve==2.8.3
       - stack-data==0.6.3
       - sympy==1.14.0
+      - tensorboard==2.21.0
       - terminado==0.18.1
       - tinycss2==1.4.0
       - toolz==1.1.0
