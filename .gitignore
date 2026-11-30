@@ -33,3 +33,4 @@ outputs/*.pdf
 
 # database files
 *.db
+outputs/**/*.png
