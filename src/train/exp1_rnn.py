@@ -1,5 +1,5 @@
 """
-Train a Vanilla RNN model on experiment 1 data (1_nca_* or 1_nn_*) using Optuna.
+Train a Vanilla RNN model on experiment 1 data (3y_tau6_nca_* or 3y_tau6_nn_*) using Optuna.
 """
 
 import torch
@@ -49,7 +49,7 @@ job_id = os.environ.get("SLURM_JOB_ID")
 timestamp = datetime.now().strftime("%m%d_%H%M")
 run_id = f"gpu_{job_id}" if device.type == "cuda" else f"cpu_{timestamp}"
 
-prefix = f"1_{args.dataset}"
+prefix = f"3y_tau6_{args.dataset}"
 
 # load data once
 data = torch.load(

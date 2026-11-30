@@ -18,7 +18,7 @@ RESULTS_DIR.mkdir(exist_ok=True)
 parser = argparse.ArgumentParser()
 parser.add_argument("--model", choices=["gru", "lstm", "rnn", "ffnn"], required=True)
 parser.add_argument("--dataset", choices=["nca", "nn"], required=True)
-parser.add_argument("--data-tag", default="1", help="Data-file prefix the study was run on (default: experiment-1 data)")
+parser.add_argument("--data-tag", default="3y_tau6", help="Data-file prefix the study was run on (default: experiment-1 data)")
 args = parser.parse_args()
 
 study_name = f"{args.model}_{args.data_tag}_{args.dataset}"

@@ -4,7 +4,7 @@ Loads Copernicus SST, builds (X, Y) tensors via a selected extractor, and
 saves one .pt per split. Extraction logic lives in extractors.py.
 
 Usage:
-    python -m src.data.prep --experiment 1 --features nca
+    python -m src.data.prep --experiment 3y_tau6 --features nca
 """
 
 import argparse
@@ -30,9 +30,8 @@ def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument(
         "--experiment",
-        type=int,
-        default=1,
-        help="Experiment number, used in the output filename",
+        default="3y_tau6",
+        help="Data tag used as the output filename prefix, <span>_tau<seq-length> (default 3y_tau6)",
     )
     p.add_argument(
         "--features",

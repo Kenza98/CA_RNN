@@ -3,7 +3,7 @@ Experiment 2: train the feed-forward baseline (FeedForwardNN) alone, with its
 initial hand-picked hyperparameters (before any Optuna search), and record
 training metrics to illustrate its training behaviour in the thesis.
 
-It trains on the experiment-1 data (1_nca_* or 1_nn_*), so it is directly
+It trains on the experiment-1 data (3y_tau6_nca_* or 3y_tau6_nn_*), so it is directly
 comparable with the RNNs trained by train_fixed.py. The FFNN flattens the
 (tau, input_dim) window into one vector and has no recurrence.
 
@@ -82,7 +82,7 @@ job_id = os.environ.get("SLURM_JOB_ID")
 timestamp = datetime.now().strftime("%m%d_%H%M")
 run_id = f"gpu_{job_id}" if device.type == "cuda" else f"cpu_{timestamp}"
 
-prefix = f"1_{args.dataset}"
+prefix = f"3y_tau6_{args.dataset}"
 
 
 def load_split(split):
@@ -181,6 +181,7 @@ checkpoint = {
     "lr": args.lr,
     "seed": args.seed,
     "seq_length": seq_length,
+    "n_params": n_params,
     "global_mean": mean,
     "global_std": std,
 }

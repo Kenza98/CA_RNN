@@ -5,7 +5,7 @@ Runs the model's rollout (``nca``: with CA, ``nn``: without CA) and the two base
 ``plot_rollout.py`` plots that file.
 
 Usage:
-    python -m src.tests.compute_rollout_errors --checkpoint models/lstm_1_nca_cpu_0917_1447.pt
+    python -m src.tests.compute_rollout_errors --checkpoint models/lstm_3y_tau6_nca_cpu_0917_1447.pt
     python -m src.tests.compute_rollout_errors --checkpoint ... --start 30 --fill ground_truth
 """
 

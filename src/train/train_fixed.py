@@ -1,6 +1,6 @@
 """
 Train a single RNN/GRU/LSTM model with fixed hyperparameters on experiment 1
-data (1_nca_* or 1_nn_*), no Optuna search.
+data (3y_tau6_nca_* or 3y_tau6_nn_*), no Optuna search.
 
 The optuna search in exp1_{gru,lstm,rnn}.py showed <0.0002 val MSE spread
 across configs, and that more epochs (past 3) made results worse.
@@ -72,7 +72,7 @@ job_id = os.environ.get("SLURM_JOB_ID")
 timestamp = datetime.now().strftime("%m%d_%H%M")
 run_id = f"gpu_{job_id}" if device.type == "cuda" else f"cpu_{timestamp}"
 
-prefix = f"1_{args.dataset}"
+prefix = f"3y_tau6_{args.dataset}"
 
 data = torch.load(
     DATA_DIR / f"{prefix}_train.pt", map_location="cpu", weights_only=False
@@ -115,6 +115,7 @@ checkpoint = {
     "num_layers": args.num_layers,
     "lr": args.lr,
     "seed": args.seed,
+    "n_params": sum(p.numel() for p in model.parameters()),
     "global_mean": mean,
     "global_std": std,
 }

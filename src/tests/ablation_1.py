@@ -1,6 +1,6 @@
 """
 Evaluate the fixed-hyperparameter checkpoints from src/train/train_fixed.py
-on the held-out experiment-1 test sets (1_nca_test.pt, 1_nn_test.pt), for
+on the held-out experiment-1 test sets (3y_tau6_nca_test.pt, 3y_tau6_nn_test.pt), for
 each of GRU, LSTM and VanillaRNN.
 
 The val set was already used by the Optuna search (exp1_*.py) to compare
@@ -106,12 +106,12 @@ def latest_checkpoint(model_key, dataset, run_id=None):
     """
     # if the run specified which slurb job id to test, return that one
     if run_id:
-        f = MODEL_DIR / f"{CHECKPOINT_PREFIXES[model_key]}_1_{dataset}_{run_id}.pt"
+        f = MODEL_DIR / f"{CHECKPOINT_PREFIXES[model_key]}_3y_tau6_{dataset}_{run_id}.pt"
         print(f)
         return f if f.exists() else None
 
     # else, look for latest models
-    pattern = re.compile(rf"^{CHECKPOINT_PREFIXES[model_key]}_1_{dataset}_.*\.pt$")
+    pattern = re.compile(rf"^{CHECKPOINT_PREFIXES[model_key]}_3y_tau6_{dataset}_.*\.pt$")
     matches = sorted(
         (f for f in MODEL_DIR.iterdir() if pattern.match(f.name)),
         key=lambda f: f.stat().st_mtime,
@@ -165,6 +165,8 @@ for dataset in DATASETS:
             num_layers,
         )
         model.load_state_dict(checkpoint[STATE_DICT_KEYS[model_key]])
+        hyperparams["n_params"] = sum(p.numel() for p in model.parameters())
+        print(f"Trainable parameters: {hyperparams['n_params']}")
 
         # normalize and standardize the testset data
         X, Y = normalize(X_test, Y_test, global_mean, global_std)
