@@ -1,6 +1,6 @@
 """
 Experiment 2: evaluate FeedForwardNN checkpoints from src/train/fixed_ffnn.py
-on the held-out experiment-1 test sets (1_nca_test.pt, 1_nn_test.pt).
+on the held-out experiment-1 test sets (3y_tau6_nca_test.pt, 3y_tau6_nn_test.pt).
 
 One-step evaluation, same as src/tests/ablation_1.py for the RNNs: every test
 window predicts the next value of its cell, errors are reported in degC.
@@ -61,11 +61,11 @@ print(f"Using device: {device}", flush=True)
 
 
 def latest_checkpoints():
-    """Most recent feedforwardnn_1_<dataset>_*.pt per dataset, anywhere under models/."""
+    """Most recent feedforwardnn_3y_tau6_<dataset>_*.pt per dataset, anywhere under models/."""
     found = []
     for dataset in CENTRE_FEATURE:
         matches = sorted(
-            MODEL_DIR.rglob(f"feedforwardnn_1_{dataset}_*.pt"), key=lambda f: f.stat().st_mtime
+            MODEL_DIR.rglob(f"feedforwardnn_3y_tau6_{dataset}_*.pt"), key=lambda f: f.stat().st_mtime
         )
         if matches:
             found.append(matches[-1])
@@ -134,6 +134,8 @@ for ckpt_path in checkpoints:
     print(f"FFNN RMSE / persistence RMSE = {model_stats['rmse'] / persist_stats['rmse']:.3f}")
 
     hyperparams = {k: ckpt[k] for k in ("hidden_dim", "num_layers", "lr", "seed", "seq_length")}
+    hyperparams["n_params"] = sum(p.numel() for p in model.parameters())
+    print(f"Trainable parameters: {hyperparams['n_params']}")
     result = {
         "checkpoint": str(ckpt_path),
         "n_samples": len(Y),

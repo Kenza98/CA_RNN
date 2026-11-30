@@ -22,7 +22,7 @@ export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
 DATASETS=(nca nn)
 DATASET=${DATASETS[$SLURM_ARRAY_TASK_ID]}
-DATA_TAG=1        # experiment-1 data (3 years of training data, tau=6)
+DATA_TAG=3y_tau6        # experiment-1 data (3 years of training data, tau=6)
 N_TRIALS=60
 NUM_EPOCHS=5
 

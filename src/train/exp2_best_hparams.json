@@ -1,0 +1,12 @@
+{
+  "_comment": "Best Optuna hyperparameters of every model. RNNs: experiment 1 (tab:optuna), lr fixed at 1e-4 in the search, 25 epochs as in their final retraining. FFNN: exp2_ffnn.py, ffnn_3y_tau6_nca_local best trial 17, 5 epochs as in its search.",
+  "rnn/nca":  {"hidden_dim": 64,  "num_layers": 1, "batch_size": 512, "lr": 1e-4, "num_epochs": 25},
+  "lstm/nca": {"hidden_dim": 64,  "num_layers": 1, "batch_size": 512, "lr": 1e-4, "num_epochs": 25},
+  "gru/nca":  {"hidden_dim": 128, "num_layers": 1, "batch_size": 512, "lr": 1e-4, "num_epochs": 25},
+  "rnn/nn":   {"hidden_dim": 256, "num_layers": 1, "batch_size": 512, "lr": 1e-4, "num_epochs": 25},
+  "lstm/nn":  {"hidden_dim": 64,  "num_layers": 1, "batch_size": 256, "lr": 1e-4, "num_epochs": 25},
+  "gru/nn":   {"hidden_dim": 64,  "num_layers": 1, "batch_size": 128, "lr": 1e-4, "num_epochs": 25},
+  "ffnn/nca": {"width": 256, "num_layers": 1, "batch_size": 128, "lr": 1e-4, "num_epochs": 5},
+  "ffnn/nn":  {"width": 256, "num_layers": 1, "batch_size": 128, "lr": 1e-4, "num_epochs": 5,
+               "_note": "PLACEHOLDER: nca settings, the nn search has not been run yet"}
+}
