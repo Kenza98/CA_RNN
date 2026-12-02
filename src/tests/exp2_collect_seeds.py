@@ -19,6 +19,7 @@ results/exp2_multiseed_<data-tag>.json:
     }, ...
   },
   "persistence_test": {"<dataset>": {"mse": ..., "rmse": ..., "mae": ...}},
+  "neighbour_average_test": {"mse": ..., "rmse": ..., "mae": ...},   # same samples for both framings
   "missing": ["<model>_<dataset>_seed<NN>", ...]
 }
 
@@ -31,9 +32,26 @@ import argparse
 import json
 from pathlib import Path
 
+import torch
+
+from src.utils.error_summary import summarise
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+DATA_DIR = PROJECT_ROOT / "data"
 MODELS = ["ffnn", "rnn", "lstm", "gru"]
 DATASETS = ["nca", "nn"]
+NEIGHBOURS = [i for i in range(9) if i != 4]  # 3x3 neighbourhood, row-major, centre at 4
+
+
+def neighbour_average_errors(data_tag):
+    """Neighbour-average baseline on the test set: tomorrow's value of a cell is the mean of
+    its 8 neighbours today (as get_baseline in src/utils/evaluate.py). Computed from the
+    nca file, the only one holding the neighbours; both framings predict the same samples.
+    The data files hold raw degC (normalisation happens when a script loads them), so the
+    errors are already in degC."""
+    test = torch.load(DATA_DIR / f"{data_tag}_nca_test.pt", map_location="cpu", weights_only=False)
+    X, Y = test["X"], test["Y"]
+    return summarise((X[:, -1, NEIGHBOURS].mean(dim=1) - Y.squeeze(-1)).abs())
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--data-tag", default="3y_tau6")
@@ -76,12 +94,15 @@ for dataset in DATASETS:
         }
         out["persistence_test"][dataset] = runs[0]["persistence_test"]
 
+out["neighbour_average_test"] = neighbour_average_errors(args.data_tag)
+
 out_file = PROJECT_ROOT / "results" / f"exp2_multiseed_{args.data_tag}.json"
 with open(out_file, "w") as f:
     json.dump(out, f, indent=2)
 
 for dataset, models in out["results"].items():
-    print(f"\n{dataset}  (persistence RMSE {out['persistence_test'][dataset]['rmse']:.4f} °C)")
+    print(f"\n{dataset}  (persistence RMSE {out['persistence_test'][dataset]['rmse']:.4f} °C, "
+          f"neighbour average RMSE {out['neighbour_average_test']['rmse']:.4f} °C)")
     for model, r in models.items():
         rmse = r["test_rmse"]
         mean = sum(rmse) / len(rmse)

@@ -1,13 +1,12 @@
 """
-Figures of the experiment-2 multi-seed results, from the JSON written by
-src/tests/exp2_collect_seeds.py (results/exp2_multiseed_<data-tag>.json).
+Figures of the experiment-2 multi-seed results, from the JSON written by src/tests/exp2_collect_seeds.py (results/exp2_multiseed_<data-tag>.json).
 
-Same style as plot_rollout.py: Computer Modern, no title (the caption is written in
-LaTeX), legend inside the axes, one colour per model (as in the rollout plots), grey for
+Same style as plot_rollout.py: Computer Modern, no title (the caption is written in LaTeX), legend inside the axes, one colour per model (as in the rollout plots), grey for
 persistence. Saved as .png in outputs/exp2_ffnn/figures/:
 
   seeds_<metric>.png           per-seed test error of each model (box + one dot per seed),
-                               one panel per framing, persistence as a dashed line;
+                               one panel per framing, neighbour average (solid) and
+                               persistence (dotted) as in the rollout plots;
                                the distributions the U test compares
   seeds_<metric>_trimmed.png   same, without the 5% worst predictions of each seed (only with --trimmed)
   params_vs_rmse.png           mean test RMSE (± sd over seeds) against the number of
@@ -25,6 +24,7 @@ Usage:
 
 import argparse
 import json
+import math
 import random
 import statistics
 from pathlib import Path
@@ -36,7 +36,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
-from src.tests.plot_rollout import BASELINE_COLOR, FIGSIZE, GRID, INK, MODEL_COLORS, THESIS_STYLE
+from src.tests.plot_rollout import BASELINE_COLOR, BASELINES, FIGSIZE, GRID, INK, MODEL_COLORS, THESIS_STYLE
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -47,7 +47,9 @@ COLORS = {"ffnn": MODEL_COLORS["turquoise"], "rnn": MODEL_COLORS["yellow"],
           "lstm": MODEL_COLORS["duck"], "gru": MODEL_COLORS["pink"]}
 FRAMING_ORDER = ["nca", "nn"]
 FRAMING_NAMES = {"nca": "Neighbourhood data", "nn": "One cell data"}
-Y_LABELS = {"mse": r"Test MSE ($^{\circ}$C$^{2}$)", "rmse": r"Test RMSE ($^{\circ}$C)", "mae": r"Test MAE ($^{\circ}$C)"}
+# params_vs_rmse.png: min gap between x labels, in log10 units; closer counts get an unlabelled tick
+MIN_TICK_GAP = 0.03
+Y_LABELS = {"mse":r"Test MSE ($^{\circ}$C$^{2}$)", "rmse": r"Test RMSE ($^{\circ}$C)", "mae": r"Test MAE ($^{\circ}$C)"}
 
 
 def style_axes(ax, grid_axis="y"):
@@ -64,6 +66,13 @@ def models_of(data, framing):
 
 def framings_of(data):
     return [f for f in FRAMING_ORDER if f in data["results"]]
+
+
+def baselines_of(data, framing, suffix):
+    """(name, errors) of the naive baselines of one framing, in BASELINES order (rollout plots);
+    the neighbour average is missing from results collected before it was added."""
+    found = {"average": data.get("neighbour_average_test"), "persistence": data["persistence_test"][framing]}
+    return [(n, found[n]["trimmed"] if suffix else found[n]) for n in BASELINES if found.get(n)]
 
 
 def save(fig, path):
@@ -87,18 +96,17 @@ def plot_seeds(data, metric, suffix, path):
         for i, (m, vals) in enumerate(zip(models, values)):
             ax.scatter([i + rng.uniform(-0.12, 0.12) for _ in vals], vals, s=10, color=COLORS[m], zorder=3,
                        edgecolor="none")
-        persistence = data["persistence_test"][framing]
-        if suffix:
-            persistence = persistence["trimmed"]
-        ax.axhline(persistence[metric], color=BASELINE_COLOR, linestyle="--", linewidth=1.2)
+        for name, value in baselines_of(data, framing, suffix):
+            ax.axhline(value[metric], color=BASELINE_COLOR, linestyle=BASELINES[name][2], linewidth=1.2)
         ax.set_xticks(range(len(models)))
         ax.set_xticklabels([MODEL_NAMES[m] for m in models])
         ax.set_xlabel(FRAMING_NAMES[framing])
         style_axes(ax)
     axes[0][0].set_ylabel(Y_LABELS[metric])
-    handles = [Line2D([], [], linestyle="", marker="o", markersize=3.5, color=INK),
-               Line2D([], [], color=BASELINE_COLOR, linestyle="--", linewidth=1.2)]
-    axes[0][-1].legend(handles, ["One seed", "Persistence"], frameon=False, loc="best")
+    names = [name for name, _ in baselines_of(data, framings[-1], suffix)]
+    handles = [Line2D([], [], linestyle="", marker="o", markersize=3.5, color=INK)]
+    handles += [Line2D([], [], color=BASELINE_COLOR, linestyle=BASELINES[n][2], linewidth=1.2) for n in names]
+    axes[0][-1].legend(handles, ["One seed"] + [BASELINES[n][1] for n in names], frameon=False, loc="best")
     fig.tight_layout(w_pad=0.8)
     save(fig, path)
 
@@ -115,6 +123,26 @@ def plot_params_vs_rmse(data, path):
                         color=COLORS[m], markerfacecolor=COLORS[m] if filled else "white",
                         markeredgecolor=COLORS[m], elinewidth=0.9, zorder=3)
     ax.set_xscale("log")
+    # one tick per model at its exact parameter count, instead of the powers of ten
+    counts = set()  # a set, so a count shared by two models gets a single tick
+    for framing in framings_of(data):  # "nca", then "nn"
+        for model in models_of(data, framing):  # "ffnn", "rnn", "lstm", "gru"
+            counts.add(data["results"][framing][model]["n_params"])
+    counts = sorted(counts)  # ticks from left to right
+
+    # keep a label only if it is far enough from the previous kept one, so labels never overlap;
+    # the distance is measured on the log axis, in decades (log10 units)
+    labelled = [counts[0]]
+    for count in counts[1:]:
+        gap = math.log10(count) - math.log10(labelled[-1])
+        if gap >= MIN_TICK_GAP:
+            labelled.append(count)
+    unlabelled = [c for c in counts if c not in labelled]
+
+    ax.xaxis.set_minor_locator(matplotlib.ticker.FixedLocator(unlabelled))  # tick marks without labels
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_xticks(labelled)
+    ax.set_xticklabels([f"{c:,}" for c in labelled], rotation=90)
     ax.set_xlabel("Trainable parameters")
     ax.set_ylabel(Y_LABELS["rmse"])
     style_axes(ax, grid_axis="both")

@@ -5,8 +5,8 @@ the 5-year training set extends the 3-year one backward (2019-2023 instead of 20
 Val and test only depend on tau and the framing, so they are built once and saved under
 both training spans, so each data tag has its own three files.
 
-Output: data/<span>_tau<tau>_<features>_<split>.pt, e.g. data/5y_tau23_nca_train.pt,
-loaded by the training scripts with --data-tag 5y_tau23.
+Output: data/<span>_tau<tau>_<features>_<split>.pt, e.g. data/5y_tau6_nca_train.pt,
+loaded by the training scripts with --data-tag 5y_tau6.
 Finished files are skipped, so it can be stopped and relaunched.
 
 Usage (from the project root):

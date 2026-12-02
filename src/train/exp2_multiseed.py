@@ -47,6 +47,7 @@ from src.models.gru import GRU
 from src.models.lstm import LSTM
 from src.models.VanillaRNN import VanillaRNN
 from src.tests.exp2_plots import plot_training_run
+from src.utils.error_summary import summarise
 from src.utils.normalize import normalize
 from src.utils.seed import set_seed
 from src.utils.train_loop import train_model
@@ -178,24 +179,6 @@ run_plot_dir.mkdir(parents=True, exist_ok=True)
 torch.save({"train_loss": loss_c, "grad_norm": grad_norm, "steps_per_epoch": len(train_loader)},
            run_plot_dir / "curves.pt")
 plot_training_run(loss_c, grad_norm, len(train_loader), args.model, run_plot_dir)
-
-
-TRIM = 0.05  # share of worst predictions left out in the "trimmed" errors
-QUANTILES = [0.5, 0.9, 0.95, 0.99]
-
-
-def summarise(abs_err):
-    """Errors of one model on one split, from its absolute errors in degC:
-    MSE (degC²), RMSE, MAE (degC) on all samples and without the 5% largest absolute
-    errors (individual predictions), plus absolute-error quantiles."""
-    abs_err = abs_err.double()
-    kept = torch.sort(abs_err).values[: int(round((1 - TRIM) * len(abs_err)))]
-    mse, mse_t = (abs_err**2).mean().item(), (kept**2).mean().item()
-    return {
-        "mse": mse, "rmse": mse**0.5, "mae": abs_err.mean().item(),
-        "trimmed": {"mse": mse_t, "rmse": mse_t**0.5, "mae": kept.mean().item(), "share_removed": TRIM},
-        "abs_err_quantiles": {str(q): v.item() for q, v in zip(QUANTILES, torch.quantile(abs_err, torch.tensor(QUANTILES, dtype=torch.double)))},
-    }
 
 
 @torch.no_grad()
