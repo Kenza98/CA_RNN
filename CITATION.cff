@@ -1,0 +1,33 @@
+# This CITATION.cff file was generated with cffinit.
+# Visit https://bit.ly/cffinit to generate yours today!
+
+cff-version: 1.2.0
+title: RNNs and CA forecasting model for SST
+message: >-
+  We use recurrent neural networks to learn a cellular
+  automaton rule for forecasting sea surface temperature
+  over the next month after training on reanalysis data.
+type: software
+authors:
+  - given-names: Kenza
+    family-names: Benjelloun
+    email: kenzab15@gmail.com
+    affiliation: i3S laboratory
+    orcid: 'https://orcid.org/0009-0003-5317-5920'
+repository-code: 'https://github.com/Kenza98/CA_RNN'
+abstract: >-
+  This repository contains the implementation of CA_RNN, a
+  set of recurrent architectures (vanilla RNN, GRU, LSTM)
+  trained and evaluated on a cellular-automaton formulation
+  of spatiotemporal dynamics from the Adriatic Sea
+  reanalysis dataset, taken from Copernicus
+  (https://www.copernicus.eu).
+keywords:
+  - cellular automaton
+  - ' recurrent neural networks'
+  - ' oceanography'
+  - ' sea surface temperature'
+  - ' reanalysis'
+license: CC-BY-NC-SA-4.0
+version: '2.0'
+date-released: '2026-12-12'
